@@ -146,14 +146,10 @@ struct PairingView: View {
     }
 
     private func panel(@ViewBuilder _ rows: () -> some View) -> some View {
-        ScrollView {
-            VStack(spacing: 22, content: rows)
-                .frame(maxWidth: 620)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 96)
-                .frame(maxWidth: .infinity)
-        }
-        .defaultScrollAnchor(.center)
+        // no scroll view: every step fits the smallest iPad, and a tap must land on the button where it is drawn
+        VStack(spacing: 22, content: rows)
+            .frame(maxWidth: 620)
+            .padding(24)
     }
 
     private func title(_ text: String) -> some View {
@@ -172,7 +168,9 @@ struct PairingView: View {
                 .padding(.horizontal, 44)
                 .padding(.vertical, 12)
                 .background(Capsule().fill(Color.accent))
+                .contentShape(Capsule())
         }
+        .buttonStyle(.plain)
     }
 }
 
