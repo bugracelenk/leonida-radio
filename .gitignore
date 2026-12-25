@@ -1,0 +1,17 @@
+.DS_Store
+.superpowers/
+node_modules/
+test-results/
+playwright-report/
+.build/
+.swiftpm/
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+LeonidaRadio.xcodeproj/
+
+# the user's own files and settings: never in git
+Config/Local.xcconfig
+web/radio/logo.png
+App/Assets.xcassets/AppIcon.appiconset/*.png

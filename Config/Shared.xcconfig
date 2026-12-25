@@ -1,0 +1,4 @@
+// The user's own values live in Local.xcconfig (outside git); see Local.example.xcconfig.
+SPOTIFY_CLIENT_ID =
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"
