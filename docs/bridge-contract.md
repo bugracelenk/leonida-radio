@@ -52,6 +52,7 @@ For every Spotify path except the actions:
 - Never signed in: 200 `{ connected: false, code: "none" }`. Sign-in expired or revoked: 200 `{ connected: false, code: "expired" }`.
 - No network: status 503 `{ error: "offline", code: "offline" }`. The screen keeps its last picture.
 - Limited with nothing to repeat: status 429 `{ error, limit }`.
+- Any other failure at Spotify: status 502 `{ error }`. A request that makes no sense (bad page, bad id): status 400 `{ error }`.
 
 Actions report the same as `{ ok: false, error, code: "none" | "expired" | "offline" | "limited" }`.
 
@@ -63,7 +64,8 @@ Passed on from the PhoneBox agent unchanged:
 - `GET /state` -> the agent's state frame (`host`, `pc`, `ping`, ...)
 - `GET /quotas` -> `{ providers: [...], overview }`
 
-Errors: status 404 code `mac-none` (never paired), 503 `mac-offline`, 403 `mac-refused` (pair again).
+Errors: status 404 code `mac-none` (never paired), 503 `mac-offline`, 403 `mac-refused` (pair again), also when the Mac shows
+another certificate than the paired one). Other answers of the agent are passed on with their status.
 
 ## Who decides when to ask
 
