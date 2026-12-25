@@ -19,17 +19,21 @@ final class PairingWindow: NSObject, NSWindowDelegate {
     func show() {
         if let window, let model {
             if !model.isWaiting { model.newCode() }
-            NSApp.activate()
-            window.makeKeyAndOrderFront(nil)
+            bringToFront(window)
             return
         }
         let model = PairingModel(helper: helper)
         model.newCode()
-        let window = NSWindow(contentViewController: NSHostingController(rootView: PairingView(model: model)))
+        let content = NSHostingController(rootView: PairingView(model: model))
+        let window = NSWindow(contentViewController: content)
         window.title = "Pair iPad"
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.delegate = self
+        // a menu bar app is not made the active one for asking, so its window would open behind the others; it also
+        // has to stay visible while the iPad scans it
+        window.level = .floating
+        window.collectionBehavior = .moveToActiveSpace
         self.window = window
         self.model = model
         polling = Task {
@@ -38,9 +42,16 @@ final class PairingWindow: NSObject, NSWindowDelegate {
                 try? await Task.sleep(for: .milliseconds(500))
             }
         }
+        // its size first: centred at the size it has before the first layout, it ends up at the screen's edge
+        window.setContentSize(content.view.fittingSize)
         window.center()
+        bringToFront(window)
+    }
+
+    private func bringToFront(_ window: NSWindow) {
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
     }
 
     func windowWillClose(_ notification: Notification) {
