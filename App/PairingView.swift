@@ -4,7 +4,7 @@ import RadioKit
 import SwiftUI
 import UIKit
 
-/// Pairing with the Mac: scan PhoneBox's QR code, compare the check code, pair.
+/// Pairing with the Mac: scan Leonida Helper's QR code, compare the check code, pair.
 struct PairingView: View {
     let pair: (PairLink) async throws -> Void
     let close: () -> Void
@@ -89,9 +89,9 @@ struct PairingView: View {
             QRScannerView(onCode: scanned).ignoresSafeArea()
             VStack(spacing: 10) {
                 if wrongCode {
-                    Text("That is not a PhoneBox pairing code").font(.radio(24, .bold)).foregroundStyle(Color.accent)
+                    Text("That is not a pairing code from the Mac").font(.radio(24, .bold)).foregroundStyle(Color.accent)
                 }
-                Text("Open PhoneBox settings on the Mac, choose \u{201C}Pair a phone over Wi-Fi\u{201D}, and scan its code.")
+                Text("Open Leonida Helper in the Mac\u{2019}s menu bar, choose \u{201C}Pair iPad\u{201D}, and scan its code.")
                     .font(.radio(24, .semiBold))
                     .multilineTextAlignment(.center)
             }

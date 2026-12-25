@@ -29,6 +29,16 @@ final class PairLinkTests: XCTestCase {
         XCTAssertEqual(link?.port, 8766)
     }
 
+    func testParsesTheHelperLinkButNotTheSignInAddress() {
+        let query = "v=1&pc=Mac%20mini&fp=\(fingerprint)&port=8770&h=192.168.1.5,100.100.1.2&c=ABCDEFGHIJKLMNOPQRST"
+        let link = PairLink(urlString: "leonidaradio://pair?" + query)
+        XCTAssertEqual(link?.computerName, "Mac mini")
+        XCTAssertEqual(link?.port, 8770)
+        XCTAssertEqual(link?.hosts, ["192.168.1.5", "100.100.1.2"])
+        XCTAssertEqual(link?.code, "ABCDEFGHIJKLMNOPQRST")
+        XCTAssertNil(PairLink(urlString: "leonidaradio://callback?" + query))
+    }
+
     func testKeepsPlusAndAmpersandInTheComputerName() {
         let raw = httpsLink(query: "v=1&pc=A%2BB%20%26%20C&fp=\(fingerprint)&port=8766&h=192.168.0.2&c=abcdefghijklmnop")
         XCTAssertEqual(PairLink(urlString: raw)?.computerName, "A+B & C")

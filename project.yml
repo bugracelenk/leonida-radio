@@ -45,7 +45,7 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        NSCameraUsageDescription: Leonida Radio scans the pairing QR code that PhoneBox shows on your Mac.
+        NSCameraUsageDescription: Leonida Radio scans the pairing QR code that Leonida Helper shows on your Mac.
         NSLocalNetworkUsageDescription: Leonida Radio connects to your paired Mac on the local network or Tailscale.
         LSApplicationQueriesSchemes:
           - spotify

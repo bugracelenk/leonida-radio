@@ -5,6 +5,7 @@ import Foundation
 /// (android/app/src/main/java/net/oxog/phonebox/deskpanel/AgentLink.kt, `PairLink`).
 ///
 /// Accepted forms:
+/// - `leonidaradio://pair?v=1&pc=…&fp=…&port=…&h=…&c=…` (Leonida Helper, the Mac app in `Helper/`)
 /// - `https://ersinkoc.github.io/phonebox/pair/#v=1&pc=…&fp=…&port=…&h=…&c=…`
 ///   (the QR code itself; the data is in the fragment so it never reaches a web server)
 /// - `phonebox://pair?v=1&pc=…&fp=…&port=…&h=…&c=…`
@@ -46,7 +47,7 @@ public struct PairLink: Equatable, Identifiable, Sendable {
         if scheme == "https" && host == "ersinkoc.github.io" && components.path.hasPrefix("/phonebox/pair") {
             guard let fragment = components.percentEncodedFragment else { return nil }
             raw = fragment
-        } else if scheme == "phonebox" && host == "pair" {
+        } else if (scheme == "leonidaradio" || scheme == "phonebox") && host == "pair" {
             guard let query = components.percentEncodedQuery else { return nil }
             raw = query
         } else {

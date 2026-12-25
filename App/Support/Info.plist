@@ -29,7 +29,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Leonida Radio scans the pairing QR code that PhoneBox shows on your Mac.</string>
+	<string>Leonida Radio scans the pairing QR code that Leonida Helper shows on your Mac.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Leonida Radio connects to your paired Mac on the local network or Tailscale.</string>
 	<key>SpotifyClientID</key>
