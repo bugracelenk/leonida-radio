@@ -58,7 +58,7 @@ Actions report the same as `{ ok: false, error, code: "none" | "expired" | "offl
 
 ## Mac
 
-Passed on unchanged from Leonida Helper on the Mac (or, until it is removed, the PhoneBox agent):
+Passed on unchanged from Leonida Helper on the Mac:
 
 - `GET /media` -> `{ media: { app, title, artist, album, durMs, posMs, ageMs, playing, ... } | null }`
 - `GET /state` -> the Mac's state frame (`host`, `pc`, `ping`, ...)

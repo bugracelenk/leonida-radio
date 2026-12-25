@@ -8,7 +8,6 @@ import UniformTypeIdentifiers
 let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 let logos = [
     "web/radio/logo.png",
-    "../phonebox/android/app/src/main/assets/www/widgets/spotify-radio/logo.png",
 ].map { project.appendingPathComponent($0).standardizedFileURL }
 let target = project.appendingPathComponent("App/Assets.xcassets/AppIcon.appiconset/icon-1024.png")
 

@@ -19,7 +19,7 @@ final class TLSServer: @unchecked Sendable {
         defer { try? FileManager.default.removeItem(at: folder) }
         let key = folder.appendingPathComponent("key.pem").path, cert = folder.appendingPathComponent("cert.pem").path
         let bundle = folder.appendingPathComponent("id.p12").path
-        try Self.openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=PhoneBox agent (test)",
+        try Self.openssl(["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=Leonida Helper",
                           "-keyout", key, "-out", cert])
         try Self.openssl(["pkcs12", "-export", "-inkey", key, "-in", cert, "-out", bundle, "-passout", "pass:test"])
         var items: CFArray?

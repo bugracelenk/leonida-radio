@@ -21,7 +21,6 @@ final class FakeSessions: @unchecked Sendable {
 
 final class MacClientTests: XCTestCase {
     let clock = TestClock()
-    let deviceID = "0123456789ab"
 
     private func pairedStore(hosts: [String] = ["192.168.1.2", "100.64.0.9"]) -> MemorySecretStore {
         let store = MemorySecretStore()
@@ -30,12 +29,12 @@ final class MacClientTests: XCTestCase {
         return store
     }
 
-    private func client(_ store: SecretStore, _ sessions: FakeSessions, device: String? = nil) -> MacClient {
-        MacClient(store: store, deviceID: device ?? deviceID, model: "iOS 17.7 iPad", session: sessions.factory, now: clock.now)
+    private func client(_ store: SecretStore, _ sessions: FakeSessions) -> MacClient {
+        MacClient(store: store, session: sessions.factory, now: clock.now)
     }
 
     private var link: PairLink {
-        PairLink(urlString: "phonebox://pair?v=1&pc=Mac%20mini&fp=\(testFingerprint)&port=8766&h=192.168.1.2,10.0.0.3&c=abcdefghijklmnop")!
+        PairLink(urlString: "leonidaradio://pair?v=1&pc=Mac%20mini&fp=\(testFingerprint)&port=8766&h=192.168.1.2,10.0.0.3&c=abcdefghijklmnop")!
     }
 
     private func claimAnswer(fingerprint: String = testFingerprint) -> String {
@@ -54,7 +53,7 @@ final class MacClientTests: XCTestCase {
         XCTAssertTrue(sessions.transport.requests.isEmpty)
     }
 
-    func testRequestsCarryTheDeviceAndNeverTheAppHeader() async {
+    func testRequestsCarryTheToken() async {
         let sessions = FakeSessions { _ in .json(#"{"media":null}"#) }
         let mac = client(pairedStore(), sessions)
         for path in ["/media", "/state", "/quotas"] {
@@ -66,11 +65,7 @@ final class MacClientTests: XCTestCase {
             "https://192.168.1.2:8766/api/media", "https://192.168.1.2:8766/api/state", "https://192.168.1.2:8766/api/quotas",
         ])
         for request in sessions.transport.requests {
-            XCTAssertNil(request.value(forHTTPHeaderField: "X-PhoneBox-App"))
             XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer wifi-token")
-            XCTAssertEqual(request.value(forHTTPHeaderField: "X-PhoneBox-Platform"), "ios")
-            XCTAssertEqual(request.value(forHTTPHeaderField: "X-PhoneBox-Device"), deviceID)
-            XCTAssertEqual(request.value(forHTTPHeaderField: "X-PhoneBox-Model"), "iOS 17.7 iPad")
             XCTAssertEqual(request.httpMethod, "GET")
             XCTAssertEqual(request.timeoutInterval, 3)
         }
@@ -79,21 +74,6 @@ final class MacClientTests: XCTestCase {
         let state = await mac.state, name = await mac.name
         XCTAssertEqual(state, .ok)
         XCTAssertEqual(name, "Mac mini")
-    }
-
-    func testAnUnusableDeviceIdIsReplacedByAValidStableOne() async {
-        for given in ["", "ABCDEF012345", "not hex at all", "0123456789abcdef"] {
-            var seen: Set<String> = []
-            for _ in 0..<2 {
-                let sessions = FakeSessions { _ in .json("{}") }
-                _ = await client(pairedStore(), sessions, device: given).get("/media")
-                let id = sessions.transport.requests[0].value(forHTTPHeaderField: "X-PhoneBox-Device")!
-                XCTAssertTrue(MacClient.isValidDeviceID(id), id)
-                seen.insert(id)
-            }
-            XCTAssertEqual(seen.count, 1, given)
-        }
-        XCTAssertTrue(MacClient.isValidDeviceID(MacClient.newDeviceID()))
     }
 
     func testOnlyTheThreePaths() async {
@@ -265,10 +245,7 @@ final class MacClientTests: XCTestCase {
         let request = sessions.transport.requests[0]
         XCTAssertEqual(request.line, "POST /api/pair/claim")
         XCTAssertEqual(request.bodyJSON, ["code": "abcdefghijklmnop"])
-        XCTAssertNil(request.value(forHTTPHeaderField: "X-PhoneBox-App"))
         XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
-        XCTAssertEqual(request.value(forHTTPHeaderField: "X-PhoneBox-Platform"), "ios")
-        XCTAssertEqual(request.value(forHTTPHeaderField: "X-PhoneBox-Device"), deviceID)
         XCTAssertEqual(sessions.pins, [testFingerprint])
         let state = await mac.state, name = await mac.name
         XCTAssertEqual(state, .ok)

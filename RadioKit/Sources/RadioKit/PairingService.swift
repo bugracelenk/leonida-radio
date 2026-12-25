@@ -24,20 +24,15 @@ public enum PairingError: LocalizedError, Equatable {
     }
 }
 
-/// Trades the QR link's one-time code for the agent's Wi-Fi token over TLS pinned to the link's fingerprint.
+/// Trades the QR link's one-time code for the helper's token over TLS pinned to the link's fingerprint.
 ///
 /// The pin is checked while the TLS connection is made, before the request body (the code) is sent. The answer's
 /// fingerprint is checked again before the token is returned, so a token is only stored for the certificate the
-/// user confirmed. `X-PhoneBox-App` is never sent: the agent would take this app for a panel that can show
-/// permission prompts.
+/// user confirmed.
 public struct PairingService: Sendable {
-    private let deviceID: String
-    private let model: String
     private let factory: SessionFactory
 
-    public init(deviceID: String, model: String, session factory: @escaping SessionFactory = MacClient.pinnedSessions) {
-        self.deviceID = deviceID
-        self.model = model
+    public init(session factory: @escaping SessionFactory = MacClient.pinnedSessions) {
         self.factory = factory
     }
 
@@ -54,9 +49,6 @@ public struct PairingService: Sendable {
             request.httpMethod = "POST"
             request.timeoutInterval = 8
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.setValue("ios", forHTTPHeaderField: "X-PhoneBox-Platform")
-            request.setValue(deviceID, forHTTPHeaderField: "X-PhoneBox-Device")
-            request.setValue(model, forHTTPHeaderField: "X-PhoneBox-Model")
             request.httpBody = JSON.object(["code": .string(link.code)]).data
 
             let mismatches = pinned.certificateMismatches

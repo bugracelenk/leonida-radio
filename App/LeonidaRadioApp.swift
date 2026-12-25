@@ -52,20 +52,10 @@ final class AppModel: ObservableObject, BridgeHost {
         let store = KeychainStore()
         let transport = URLSessionTransport()
         let auth = SpotifyAuth(clientID: clientID, store: store, transport: transport)
-        let version = UIDevice.current.systemVersion.split(separator: ".").prefix(2).joined(separator: ".")
-        mac = MacClient(store: store, deviceID: Self.deviceID(), model: "iOS \(version) \(UIDevice.current.model)")
+        mac = MacClient(store: store)
         signIn = SignIn(auth: auth, clientID: clientID)
         bridge = RadioBridge(auth: auth, spotify: SpotifyClient(auth: auth, transport: transport), mac: mac)
         bridge.host = self
-    }
-
-    /// Made once for this installation. It is no secret.
-    private static func deviceID() -> String {
-        let key = "deviceID"
-        if let id = UserDefaults.standard.string(forKey: key), MacClient.isValidDeviceID(id) { return id }
-        let id = MacClient.newDeviceID()
-        UserDefaults.standard.set(id, forKey: key)
-        return id
     }
 
     func connect() async -> SessionOutcome { await signIn.connect() }

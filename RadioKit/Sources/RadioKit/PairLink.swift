@@ -1,18 +1,10 @@
 // Ported from PhoneBox (PhoneBoxKit/PairLink.swift), MIT licence: see LICENSE-PhoneBox.
 import Foundation
 
-/// A pairing link from the desktop agent's QR code, parsed with the same rules as the Android app
-/// (android/app/src/main/java/net/oxog/phonebox/deskpanel/AgentLink.kt, `PairLink`).
+/// The pairing link in Leonida Helper's QR code: `leonidaradio://pair?v=1&pc=…&fp=…&port=…&h=…&c=…`.
 ///
-/// Accepted forms:
-/// - `leonidaradio://pair?v=1&pc=…&fp=…&port=…&h=…&c=…` (Leonida Helper, the Mac app in `Helper/`)
-/// - `https://ersinkoc.github.io/phonebox/pair/#v=1&pc=…&fp=…&port=…&h=…&c=…`
-///   (the QR code itself; the data is in the fragment so it never reaches a web server)
-/// - `phonebox://pair?v=1&pc=…&fp=…&port=…&h=…&c=…`
-///   (the "Open in PhoneBox" button on that page)
-///
-/// The fingerprint is the SHA-256 of the agent's self-signed TLS certificate (lower-case hex). The code is the
-/// one-time pairing code that `POST /api/pair/claim` trades for the agent's Wi-Fi token.
+/// The fingerprint is the SHA-256 of the helper's self-signed TLS certificate (lower-case hex). The code is the
+/// one-time pairing code that `POST /api/pair/claim` trades for the helper's token.
 public struct PairLink: Equatable, Identifiable, Sendable {
     public let computerName: String
     public let fingerprint: String
@@ -40,19 +32,8 @@ public struct PairLink: Equatable, Identifiable, Sendable {
 
     public init?(url: URL) {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
-        let scheme = (components.scheme ?? "").lowercased()
-        let host = (components.host ?? "").lowercased()
-
-        let raw: String
-        if scheme == "https" && host == "ersinkoc.github.io" && components.path.hasPrefix("/phonebox/pair") {
-            guard let fragment = components.percentEncodedFragment else { return nil }
-            raw = fragment
-        } else if (scheme == "leonidaradio" || scheme == "phonebox") && host == "pair" {
-            guard let query = components.percentEncodedQuery else { return nil }
-            raw = query
-        } else {
-            return nil
-        }
+        guard (components.scheme ?? "").lowercased() == "leonidaradio", (components.host ?? "").lowercased() == "pair",
+              let raw = components.percentEncodedQuery else { return nil }
 
         guard let fields = Self.parseQuery(raw) else { return nil }
         guard fields["v"] == "1" else { return nil }
@@ -76,8 +57,8 @@ public struct PairLink: Equatable, Identifiable, Sendable {
         self.code = code
     }
 
-    /// The real addresses the agent offers: private network (10/8, 172.16/12, 192.168/16) and Tailscale
-    /// (100.64/10) IPv4. Anything else is not a PhoneBox pairing host.
+    /// The real addresses the helper offers: private network (10/8, 172.16/12, 192.168/16) and Tailscale
+    /// (100.64/10) IPv4. Anything else is not a pairing host.
     public static func isLocalAddress(_ host: String) -> Bool {
         let parts = host.split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count == 4 else { return false }
@@ -115,7 +96,7 @@ public struct PairLink: Equatable, Identifiable, Sendable {
         }
     }
 
-    /// One-time pairing codes are 16–64 characters of base64url (the agent makes 128 random bits).
+    /// One-time pairing codes are 16–64 characters of base64url (the helper makes 128 random bits).
     public static func isPairingCode(_ value: String) -> Bool {
         guard (16...64).contains(value.count) else { return false }
         return value.unicodeScalars.allSatisfy { scalar in

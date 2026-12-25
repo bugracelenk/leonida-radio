@@ -14,9 +14,9 @@ public protocol PinnedTransport: HTTPTransport {
 /// Makes the transport for one certificate fingerprint and timeout in seconds.
 public typealias SessionFactory = @Sendable (_ pin: String, _ timeout: TimeInterval) -> any PinnedTransport
 
-/// Evaluates the agent's self-signed TLS certificate by its SHA-256 pin and nothing else.
+/// Evaluates the helper's self-signed TLS certificate by its SHA-256 pin and nothing else.
 ///
-/// The agent's certificate is self-signed with `CN=PhoneBox agent (<computer>)`, so the normal host-name and
+/// The helper's certificate is self-signed with `CN=Leonida Helper`, so the normal host-name and
 /// CA checks can never pass. Identity is the certificate from the pairing link: if the leaf certificate's
 /// SHA-256 does not match the pin, the connection is cancelled. There is no fallback to the system trust store
 /// and no host-name override that would accept another certificate. Redirects are never followed.
@@ -58,7 +58,7 @@ final class PinnedTrustDelegate: NSObject, URLSessionTaskDelegate, @unchecked Se
         completionHandler(nil)
     }
 
-    /// SHA-256 over the certificate's DER encoding, lower-case hex: the same value the agent puts in the QR code.
+    /// SHA-256 over the certificate's DER encoding, lower-case hex: the same value the helper puts in the QR code.
     static func sha256Hex(of certificate: SecCertificate) -> String {
         SHA256.hash(data: SecCertificateCopyData(certificate) as Data).map { String(format: "%02x", $0) }.joined()
     }
