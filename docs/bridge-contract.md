@@ -58,14 +58,14 @@ Actions report the same as `{ ok: false, error, code: "none" | "expired" | "offl
 
 ## Mac
 
-Passed on from the PhoneBox agent unchanged:
+Passed on unchanged from Leonida Helper on the Mac (or, until it is removed, the PhoneBox agent):
 
 - `GET /media` -> `{ media: { app, title, artist, album, durMs, posMs, ageMs, playing, ... } | null }`
-- `GET /state` -> the agent's state frame (`host`, `pc`, `ping`, ...)
+- `GET /state` -> the Mac's state frame (`host`, `pc`, `ping`, ...)
 - `GET /quotas` -> `{ providers: [...], overview }`
 
 Errors: status 404 code `mac-none` (never paired), 503 `mac-offline`, 403 `mac-refused` (pair again), also when the Mac shows
-another certificate than the paired one). Other answers of the agent are passed on with their status.
+another certificate than the paired one). Other answers of the Mac are passed on with their status.
 
 ## Who decides when to ask
 
