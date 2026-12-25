@@ -1,10 +1,11 @@
 // Boots the radio and decides when to ask: Spotify's state (radio/schedule.js), the Mac's player, and the Mac's and
 // Claude's numbers while Vehicle is on screen. Nothing is asked while the app is in the background.
-import { D, api, setState, toast } from './host.js';
+import { D, api, quotaProviders, setState, toast } from './host.js';
 import { spotifyEvery } from './radio/schedule.js';
 import { createRadio } from './radio/widget.js';
 
-const MEDIA_FAST = 400, MEDIA_SLOW = 2000, AWAY = 10_000, STATE_EVERY = 1000, QUOTAS_EVERY = 60_000;
+const MEDIA_FAST = 400, MEDIA_SLOW = 2000, AWAY = 10_000, STATE_EVERY = 1000, QUOTAS_EVERY = 60_000,
+  QUOTAS_WAITING = 5000;
 // the app tries the Mac's addresses one after another, up to 3 s each
 const MAC_WAIT = 10_000;
 
@@ -60,7 +61,9 @@ function vehicle() {
       .then((state) => { setState(state); macAnswered(); radio.render(); }, macFailed)
       .finally(() => { stateBusy = false; });
   }
-  if (!quotasBusy && now - quotasAt >= QUOTAS_EVERY) {
+  // the Mac's first answer comes before it has asked Anthropic itself: asked again soon, until there are numbers
+  const waiting = D.mac.state === 'ok' && !quotaProviders().some((p) => p.limits?.length);
+  if (!quotasBusy && now - quotasAt >= (waiting ? QUOTAS_WAITING : QUOTAS_EVERY)) {
     quotasBusy = true; quotasAt = now;
     api('/quotas', 'GET', 10_000)
       .then((quotas) => { D.quotas = quotas; radio.render(); }, macFailed)

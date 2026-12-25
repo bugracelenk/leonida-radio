@@ -890,7 +890,7 @@ function resetText(l) {
 // Every usage window of every Claude account, with a dim line for an account that has an error, no data or an old reading.
 function claudeRows() {
   const cards = quotaProviders().filter((p) => quotaWanted(['claude'], p.id));
-  if (!cards.length) return [{ key: 'none', note: 'Turn on Claude quotas on the Mac' }];
+  if (!cards.length) return [{ key: 'none', note: D.quotas ? 'Sign in to Claude Code on the Mac' : 'Checking Claude usage' }];
   return cards.flatMap((p) => {
     const account = cards.length > 1 ? String(p.id).split('@')[1] || 'Main' : '';
     const note = (kind, text) => ({ key: `${p.id}|${kind}`, note: account ? `${account}: ${text}` : text });

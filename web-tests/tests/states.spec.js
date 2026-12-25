@@ -119,3 +119,21 @@ test('a changed key offers PAIR THE MAC AGAIN', async ({ page }) => {
   expect(await count(page, '/state')).toBe(0);
   expect(await count(page, '/media')).toBe(0);
 });
+
+test('Claude numbers the Mac does not have yet are asked for again soon; none at all says what to do', async ({ page }) => {
+  await open(page);
+  await demo(page, () => window.demo.setQuotas({ overview: null, providers: [
+    { id: 'claude', name: 'Claude', plan: 'Claude', limits: [], updatedAt: null, error: 'Checking Claude usage' }] }));
+  await vehicle(page);
+  await expect(at(page, '.sr-claude')).toContainText('Checking Claude usage');
+  await demo(page, () => window.demo.setQuotas(null));
+  await expect(at(page, '.sr-claude')).toContainText('5-hour session', { timeout: 8000 });
+  await expect(at(page, '.sr-claude')).not.toContainText('Checking');
+});
+
+test('a Mac without a Claude Code sign-in says so', async ({ page }) => {
+  await open(page);
+  await demo(page, () => window.demo.setQuotas({ overview: null, providers: [] }));
+  await vehicle(page);
+  await expect(at(page, '.sr-claude')).toContainText('Sign in to Claude Code on the Mac');
+});
