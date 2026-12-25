@@ -1,0 +1,12 @@
+{
+  "name": "leonida-radio-web-tests",
+  "private": true,
+  "description": "Browser tests of the radio screen (web/) in WebKit, against made-up data.",
+  "scripts": {
+    "test": "playwright test",
+    "shots": "SHOTS=shots playwright test shots"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
