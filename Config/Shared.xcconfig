@@ -1,4 +1,6 @@
 // The user's own values live in Local.xcconfig (outside git); see Local.example.xcconfig.
 SPOTIFY_CLIENT_ID =
+// AppIconCustom is the icon Tools/make-icon.swift makes from your own logo
+APP_ICON = AppIcon
 DEVELOPMENT_TEAM =
 #include? "Local.xcconfig"

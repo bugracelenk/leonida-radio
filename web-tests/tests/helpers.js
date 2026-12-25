@@ -9,7 +9,8 @@ const test = base.extend({
   errors: [async ({ page }, use) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
-    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    // radio/logo.png is optional: without it the browser reports a 404 and the project's logo is shown
+    page.on('console', (m) => { if (m.type() === 'error' && !m.location().url.endsWith('/radio/logo.png')) errors.push(m.text()); });
     await use(errors);
     expect(errors).toEqual([]);
   }, { auto: true }],

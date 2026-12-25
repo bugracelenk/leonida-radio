@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 6 128 80" width="1280" height="800">
+  <defs>
+    <linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="78">
+      <stop offset="0" stop-color="#ffd76a"/>
+      <stop offset=".45" stop-color="#ff7f6b"/>
+      <stop offset="1" stop-color="#d8439b"/>
+    </linearGradient>
+    <linearGradient id="wave" gradientUnits="userSpaceOnUse" x1="0" y1="17" x2="0" y2="75">
+      <stop offset="0" stop-color="#7fe3e0"/>
+      <stop offset="1" stop-color="#8a6bff"/>
+    </linearGradient>
+  </defs>
+  <!-- a setting sun, cut into the bars of an equalizer lying on its side -->
+  <g fill="url(#sun)">
+    <path d="M60 14a32 32 0 0 1 31.900 34.500H28.100A32 32 0 0 1 60 14z"/>
+    <path d="M28.700 52.500h62.600a32 32 0 0 1-1.900 6.500H30.600a32 32 0 0 1-1.900-6.500z"/>
+    <path d="M33 63.500h54a32 32 0 0 1-4.300 5.500H37.300a32 32 0 0 1-4.300-5.500z"/>
+    <path d="M42.700 73.500h34.600A32 32 0 0 1 60 78a32 32 0 0 1-17.300-4.500z"/>
+  </g>
+  <!-- and it is on the air -->
+  <g fill="none" stroke="url(#wave)" stroke-width="5.500" stroke-linecap="round">
+    <path d="M20 27a43 43 0 0 0 0 38"/>
+    <path d="M9 17a61 61 0 0 0 0 58"/>
+    <path d="M100 27a43 43 0 0 1 0 38"/>
+    <path d="M111 17a61 61 0 0 1 0 58"/>
+  </g>
+</svg>

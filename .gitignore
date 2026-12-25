@@ -14,4 +14,4 @@ xcuserdata/
 # the user's own files and settings: never in git
 Config/Local.xcconfig
 web/radio/logo.png
-App/Assets.xcassets/AppIcon.appiconset/*.png
+App/Assets.xcassets/AppIconCustom.appiconset/

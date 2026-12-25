@@ -1,24 +1,25 @@
-// Composes the app icon from the logo. Run from anywhere: `swift Tools/make-icon.swift`.
-// The result is made from a trademark, so it stays out of git.
-import CoreGraphics
-import Foundation
-import ImageIO
+// Composes the app icon. Run from anywhere: `swift Tools/make-icon.swift`.
+// With your own web/radio/logo.png it writes the git-ignored icon AppIconCustom (choose it with APP_ICON in
+// Config/Local.xcconfig); without one, the project's icon AppIcon from web/radio/logo-default.svg.
+import AppKit
 import UniformTypeIdentifiers
 
 let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-let logos = [
-    "web/radio/logo.png",
-].map { project.appendingPathComponent($0).standardizedFileURL }
-let target = project.appendingPathComponent("App/Assets.xcassets/AppIcon.appiconset/icon-1024.png")
+let own = project.appendingPathComponent("web/radio/logo.png")
+let isOwn = FileManager.default.fileExists(atPath: own.path)
+let source = isOwn ? own : project.appendingPathComponent("web/radio/logo-default.svg")
+let assets = project.appendingPathComponent("App/Assets.xcassets")
+let set = assets.appendingPathComponent(isOwn ? "AppIconCustom.appiconset" : "AppIcon.appiconset")
+let target = set.appendingPathComponent("icon-1024.png")
 
 func fail(_ reason: String) -> Never {
     FileHandle.standardError.write(Data("make-icon: \(reason)\n".utf8))
     exit(1)
 }
 
-guard let source = logos.first(where: { FileManager.default.fileExists(atPath: $0.path) }) else { fail("no logo.png found") }
-guard let imageSource = CGImageSourceCreateWithURL(source as CFURL, nil),
-      let logo = CGImageSourceCreateImageAtIndex(imageSource, 0, nil) else { fail("cannot read \(source.path)") }
+guard let picture = NSImage(contentsOf: source), picture.size.width > 0 else { fail("cannot read \(source.path)") }
+var frame = CGRect(x: 0, y: 0, width: 1400, height: 1400 * picture.size.height / picture.size.width)
+guard let logo = picture.cgImage(forProposedRect: &frame, context: nil, hints: nil) else { fail("cannot draw \(source.path)") }
 
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
 
@@ -66,9 +67,17 @@ let mark = trimmed(logo)
 let width = CGFloat(side) * 0.72
 let height = width * CGFloat(mark.height) / CGFloat(mark.width)
 context.interpolationQuality = .high
-// a soft shadow keeps the logo's own orange apart from the sky's
+// a soft shadow keeps the logo's orange apart from the sky's
 context.setShadow(offset: CGSize(width: 0, height: -12), blur: 48, color: color(0x0B0912, 0.6))
 context.draw(mark, in: CGRect(x: (CGFloat(side) - width) / 2, y: (CGFloat(side) - height) / 2, width: width, height: height))
+
+if isOwn {
+    do {
+        try FileManager.default.createDirectory(at: set, withIntermediateDirectories: true)
+        let contents = try Data(contentsOf: assets.appendingPathComponent("AppIcon.appiconset/Contents.json"))
+        try contents.write(to: set.appendingPathComponent("Contents.json"))
+    } catch { fail("cannot make \(set.path)") }
+}
 
 guard let icon = context.makeImage(),
       let destination = CGImageDestinationCreateWithURL(target as CFURL, UTType.png.identifier as CFString, 1, nil)
@@ -76,3 +85,4 @@ else { fail("cannot write \(target.path)") }
 CGImageDestinationAddImage(destination, icon, nil)
 guard CGImageDestinationFinalize(destination) else { fail("cannot write \(target.path)") }
 print("Wrote \(target.path) from \(source.lastPathComponent)")
+if isOwn { print("Now put APP_ICON = AppIconCustom in Config/Local.xcconfig and run xcodegen generate.") }

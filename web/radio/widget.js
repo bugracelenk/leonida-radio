@@ -468,14 +468,7 @@ function setImg(img, src) {
 }
 
 // ---------------------------------------------------------------- pieces
-let logoMissing = false, logoSeq = 0;
-function monogram() {
-  const id = 'sr-vi' + (++logoSeq);
-  const box = h('span', 'sr-logo');
-  box.innerHTML = `<svg viewBox="0 0 60 44" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="50" y2="46"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".5" stop-color="#ff9a4a"/><stop offset="1" stop-color="#7b4dff"/></linearGradient></defs>`
-    + `<path fill="url(#${id})" d="M5 2h13l5.500 26L35 2h12L29 42H16z"/><path fill="url(#${id})" d="M50 2h9l-8.500 40h-12z"/></svg>`;
-  return box;
-}
+let logoMissing = false;
 // The logo without the transparent border its file may have, so it fills its place whatever the file's margins are;
 // null when there is none to cut or the picture cannot be read.
 function trimmed(img) {
@@ -494,12 +487,13 @@ function trimmed(img) {
     return c.toDataURL();
   } catch (_) { return null; }
 }
-// the user's own logo file when there is one (kept out of git), else a plain "VI"
+// your own radio/logo.png when there is one (kept out of git), else the project's logo
 function logo() {
-  if (logoMissing) return monogram();
   const img = h('img', 'sr-logo');
   img.alt = '';
-  img.onerror = () => { logoMissing = true; img.replaceWith(monogram()); };
+  const standIn = () => { logoMissing = true; img.onload = img.onerror = null; img.src = 'radio/logo-default.svg'; };
+  if (logoMissing) { standIn(); return img; }
+  img.onerror = standIn;
   img.onload = () => { img.onload = null; const src = trimmed(img); if (src) img.src = src; };
   img.src = 'radio/logo.png';
   return img;

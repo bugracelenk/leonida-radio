@@ -1,32 +1,119 @@
-# Leonida Radio
+<p align="center"><img src="web/radio/logo-default.svg" width="180" alt=""></p>
 
-A private iPad app: Spotify playlists as GTA VI radio stations. It controls Spotify on any of your devices and shows the
-Mac's and Claude's usage under Vehicle. It does not play sound itself.
+<h1 align="center">Leonida Radio</h1>
+
+<p align="center">Your Spotify playlists as car radio stations, on an iPad.</p>
+
+![The station picker](docs/images/stations.png)
+
+I had an iPad gathering dust, so I turned it into a car radio. Leonida Radio is a fun little side project: every
+Spotify playlist becomes a station, and tuning in plays it on whichever of your devices you like. The whole look is
+inspired by GTA VI.
+
+An Android version is coming soon.
+
+Big thanks to [PhoneBox](https://github.com/ersinkoc/phonebox): the idea for this project came from there, and so did
+some of the code.
+
+## What it does
+
+- **Stations:** flip through your playlists and Liked Songs, then tune in.
+- **Now playing:** the current song, what comes next, and play, skip and volume.
+- **Devices:** move the music between your iPad, phone and computers.
+- **Vehicle:** live CPU, GPU, memory and network numbers of your Mac, plus your Claude usage. This needs the small Mac app
+  in this repo, Leonida Helper, which also makes songs you skip on the Mac show up on the iPad at once.
+
+It is a remote control: the music itself plays in Spotify.
+
+![The song list](docs/images/now-playing.png)
+
+## What you need
+
+- An iPad with iPadOS 17 or later
+- A Mac with a recent Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
+- Spotify Premium, and an app of your own in the [Spotify developer dashboard](https://developer.spotify.com/dashboard)
+- For Leonida Helper: a Mac with Apple silicon and macOS 15 or later
 
 ## Install
 
-1. Copy `Config/Local.example.xcconfig` to `Config/Local.xcconfig` and fill in the Spotify client id and Xcode team.
-2. In the Spotify developer app, add the redirect address `leonidaradio://callback`.
-3. Put the logo at `web/radio/logo.png` (optional) and run `swift Tools/make-icon.swift` for the app icon.
-4. Run `xcodegen generate`, open `LeonidaRadio.xcodeproj`, choose the iPad and press Run.
+1. In the Spotify dashboard, create an app with the Web API and add the redirect address `leonidaradio://callback`.
+2. Make your settings file:
 
-## The Mac: Leonida Helper
+   ```sh
+   cp Config/Local.example.xcconfig Config/Local.xcconfig
+   ```
 
-Only Vehicle and the fastest song changes need it. It is a menu bar app that answers the paired iPad on port 8770.
+   Fill in the Spotify client ID and your Xcode team ID. This file stays out of git.
+3. In `project.yml`, and in `Helper/project.yml` if you want the Mac app, change `PRODUCT_BUNDLE_IDENTIFIER` to one of
+   your own.
+4. Generate the project and open it:
 
-1. In `Helper/`, run `xcodegen generate`, then
-   `xcodebuild -project LeonidaHelper.xcodeproj -scheme LeonidaHelper -configuration Release -derivedDataPath build build`.
-2. Copy `build/Build/Products/Release/Leonida Helper.app` to `/Applications` and open it. Allow it to control Spotify.
-3. Choose Pair iPad in its menu. On the iPad, open Vehicle, tap PAIR THE MAC and scan the code.
-4. Turn on Open at Login in the menu.
+   ```sh
+   xcodegen generate
+   open LeonidaRadio.xcodeproj
+   ```
 
-## Parts
+5. Choose your iPad and press Run. In the app, tap **Connect Spotify**.
 
-- `web/`: the screen. `web-tests/`: its tests (`npm ci`, `npx playwright install webkit`, `npx playwright test`).
-- `RadioKit/`: Spotify sign-in and client, the link to the Mac (`swift test`).
-- `App/`: the iPad app around them.
-- `Helper/`: the Mac app; its logic is in `Helper/HelperKit` (`swift test`).
-- `docs/bridge-contract.md`: what the screen asks and what the app answers.
+### Leonida Helper on the Mac (optional)
 
-Parts of `web/`, `RadioKit/` and `Helper/` come from PhoneBox (MIT; licences in `web/licenses` and the `LICENSE-PhoneBox` files). The
-logo is a trademark of its owner and stays out of git.
+1. Build it and copy it to Applications:
+
+   ```sh
+   cd Helper
+   xcodegen generate
+   xcodebuild -project LeonidaHelper.xcodeproj -scheme LeonidaHelper -configuration Release -derivedDataPath build build
+   ditto "build/Build/Products/Release/Leonida Helper.app" "/Applications/Leonida Helper.app"
+   open "/Applications/Leonida Helper.app"
+   ```
+
+2. Allow it to control Spotify when macOS asks. It only reads which song is playing.
+3. Click the radio icon in the menu bar and choose **Pair iPad**.
+4. On the iPad, open **Vehicle**, tap **Pair the Mac** and scan the code.
+5. Turn on **Open at Login** in the same menu.
+
+The iPad talks to the helper over your own network or Tailscale, encrypted, and only after pairing. For the Claude usage,
+the helper reads the sign-in Claude Code keeps on the Mac and sends it only to Anthropic.
+
+## Use your own logo
+
+The GTA VI logo isn't included, for copyright reasons. The sun you see above is this project's own. To use another one:
+
+1. Save it as `web/radio/logo.png`. A PNG with a transparent background, about 1000 pixels wide, works best. It now shows
+   in the app's header.
+2. To put it on the app icon too, run:
+
+   ```sh
+   swift Tools/make-icon.swift
+   ```
+
+3. Add this line to `Config/Local.xcconfig`:
+
+   ```
+   APP_ICON = AppIconCustom
+   ```
+
+4. Run `xcodegen generate`, then press Run in Xcode.
+
+Git ignores both your logo and the icon made from it, so they stay on your computer. To go back, delete `logo.png` and the
+`APP_ICON` line, then do step 4 again.
+
+## How it is built
+
+| Folder | What is in it | Tests |
+| --- | --- | --- |
+| `web/` | The screen: plain JavaScript and CSS, no framework | `web-tests/`: `npm ci`, `npx playwright install webkit`, `npx playwright test` |
+| `App/` | The iPad app around it | |
+| `RadioKit/` | Spotify sign-in and requests, the link to the Mac | `swift test` |
+| `Helper/` | Leonida Helper, the Mac menu bar app | `swift test` in `Helper/HelperKit` |
+
+[`docs/bridge-contract.md`](docs/bridge-contract.md) describes how the screen and the app talk to each other.
+
+## Licence
+
+[MIT](LICENSE). Parts of `web/`, `RadioKit/` and `Helper/` come from PhoneBox, also MIT
+([its licence](RadioKit/LICENSE-PhoneBox)). The Barlow Condensed font is under the
+[SIL Open Font License](web/licenses/OFL-BarlowCondensed.txt).
+
+This is a fan project. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive, Spotify or
+Anthropic. Their names and trademarks belong to them.

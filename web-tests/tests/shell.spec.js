@@ -41,11 +41,12 @@ test('a refused request throws with the code and limit of the answer; a slow one
   expect(thrown[1].code).toBe('timeout');
 });
 
-test('without the logo file a monogram stands in', async ({ page, errors }) => {
+test('without a logo file of your own the default logo is shown', async ({ page }) => {
   await page.route('**/radio/logo.png', (route) => route.fulfill({ status: 404 }));
   await open(page);
-  await expect(at(page, '.sr-head span.sr-logo svg')).toBeVisible();
-  errors.splice(0, errors.length, ...errors.filter((e) => !e.includes('404'))); // the missing file itself
+  const logo = at(page, '.sr-head img.sr-logo');
+  await expect(logo).toHaveAttribute('src', 'radio/logo-default.svg');
+  await expect.poll(() => logo.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 const controls = (page) => page.evaluate(() => [...document.querySelectorAll('#radio button, #radio input')]
